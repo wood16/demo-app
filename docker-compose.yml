@@ -1,0 +1,32 @@
+name: demo-app
+services:
+  mysql:
+#    image: 'mysql:8.0.21'
+    build: ./mysql
+    container_name: demo-mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=hoanglam
+      - MYSQL_DATABASE=demoservice
+    ports:
+      - '3308:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+  spring-service:
+    build:
+      context: . # thư mục chứa Dockerfile
+      dockerfile: Dockerfile # có thể chỉ rõ, mặc định là "Dockerfile"
+    container_name: demo-spring
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/demoservice
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=hoanglam
+    ports:
+      - '8080:8080'
+#    depends_on:
+#      - mysql
+    depends_on:
+      mysql:
+        condition: service_healthy
+volumes:
+  mysql_data:
+
